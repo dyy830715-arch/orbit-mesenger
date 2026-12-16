@@ -29,7 +29,8 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: |
+          gradle assembleDebug --max-workers=2 || (sleep 15 && gradle assembleDebug --max-workers=2)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
