@@ -28,9 +28,41 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      - name: Configure Maven Mirror
         run: |
-          gradle assembleDebug --max-workers=2 || (sleep 15 && gradle assembleDebug --max-workers=2)
+          mkdir -p ~/.gradle
+          cat << 'EOF' > ~/.gradle/init.gradle
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url "https://googleapis.com" }
+                google()
+              }
+            }
+            repositories {
+              maven { url "https://googleapis.com" }
+              google()
+            }
+          }
+          settingsEvaluated { settings ->
+            settings.pluginManagement {
+              repositories {
+                maven { url "https://googleapis.com" }
+                google()
+                gradlePluginPortal()
+              }
+            }
+            settings.dependencyResolutionManagement {
+              repositories {
+                maven { url "https://googleapis.com" }
+                google()
+              }
+            }
+          }
+          EOF
+
+      - name: Build APK
+        run: gradle assembleDebug --max-workers=2
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -38,3 +70,4 @@ jobs:
           name: Orbit-Messenger-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
