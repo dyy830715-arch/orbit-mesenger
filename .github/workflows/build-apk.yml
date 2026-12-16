@@ -32,18 +32,6 @@ jobs:
         run: |
           mkdir -p ~/.gradle
           cat << 'EOF' > ~/.gradle/init.gradle
-          allprojects {
-            buildscript {
-              repositories {
-                maven { url "https://googleapis.com" }
-                google()
-              }
-            }
-            repositories {
-              maven { url "https://googleapis.com" }
-              google()
-            }
-          }
           settingsEvaluated { settings ->
             settings.pluginManagement {
               repositories {
@@ -53,6 +41,7 @@ jobs:
               }
             }
             settings.dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
               repositories {
                 maven { url "https://googleapis.com" }
                 google()
@@ -70,4 +59,3 @@ jobs:
           name: Orbit-Messenger-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
